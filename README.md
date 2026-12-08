@@ -15,7 +15,18 @@ SleepSense is a working **web application** (Python + Streamlit). It screens peo
 | 🖼️ **Image** | Treats the spectrogram as an image and segments sound events (blur, Otsu threshold, Sobel, Prewitt, Canny). There is also a full Image Lab | 3, 4, 5, OpenCV sections |
 | 🎥 **Video** | Detects restless body movement during sleep with frame subtraction | 5 |
 
-![Spectrogram image processing](reports/figures/13_spectrogram_image_processing.png)
+### 🗺️ How it all fits together
+![System architecture](reports/figures/00_system_architecture.png)
+
+### 📸 The app at a glance
+| Snore Detector | Sleep Data Dashboard |
+|---|---|
+| ![](reports/screenshots/app_snore_detector.png) | ![](reports/screenshots/app_dashboard.png) |
+
+### 🔢 Results at a glance
+| 🎙️ Snore detector | 🩺 Disorder-risk model | 🖼️ Event segmentation | 📈 Data analysed |
+|:---:|:---:|:---:|:---:|
+| **98.5 %** accuracy<br>99 % sensitivity · 98 % specificity | **90.4 %** accuracy<br>(baseline 58.5 %) | **9 / 9** sound events found<br>and classified correctly | **374** people<br>**1,000** audio clips |
 
 ---
 
@@ -96,6 +107,25 @@ through it step by step with outputs.
 
 **Techniques:** descriptive statistics by group, cross-tabulation, Pearson correlation, and permutation feature importance.
 
+**Before vs after cleaning:**
+
+| Column | Raw value | Cleaned value(s) |
+|---|---|---|
+| `Sleep Disorder` | *(empty)* | `None` |
+| `BMI Category` | `Normal Weight` | `Normal` → `BMI_Level = 0` |
+| `Blood Pressure` | `"126/83"` (text) | `Systolic BP = 126`, `Diastolic BP = 83`, `Hypertension = 1` |
+| `Gender` | `Male` | `Gender_Male = 1` |
+
+**Average profile of each group** (what the model learns to separate):
+
+| Group | Age | Sleep (h) | Quality /10 | Stress /10 | Activity (min) | Heart rate | Daily steps | Blood pressure |
+|---|---|---|---|---|---|---|---|---|
+| 🔵 None (219) | 39.0 | **7.36** | **7.63** | 5.1 | 58 | 69 | 6,853 | 124 / 81 |
+| 🟠 Insomnia (77) | 43.5 | **6.59** | 6.53 | 5.9 | **47** | 70 | **5,901** | 132 / 87 |
+| 🟢 Sleep Apnea (78) | **49.7** | 7.03 | 7.21 | 5.7 | 75 | **73** | 7,619 | **138 / 93** |
+
+![Correlation heatmap](reports/figures/05_correlation_heatmap.png)
+
 ### 4.2 Audio analysis (Lectures 6 & 7)
 
 1. **Digitisation check (Lecture 6):** the raw clips use mixed formats: **44.1 kHz (508 files) and 48 kHz (492)**,
@@ -106,9 +136,26 @@ through it step by step with outputs.
    spectral centroid, bandwidth, roll-off, and **band-energy ratio** (energy below 1 kHz ÷ energy above 1 kHz).
 4. Each clip becomes a **49-number feature vector** (the mean and standard deviation of each feature).
 
+![Audio pipeline](reports/figures/14_audio_pipeline.png)
+
+| Feature | What it measures | Lecture idea |
+|---|---|---|
+| **RMS energy** | How loud each frame is | Amplitude / short-time energy |
+| **Zero-crossing rate** | How often the wave crosses 0 (high = noisy, high-pitched) | Time domain |
+| **Spectral centroid** | The "centre of mass" of the spectrum (brightness) | Fourier transform |
+| **Roll-off / bandwidth** | Where 85 % of the energy lies, and how spread out it is | Spectrum |
+| **Band-energy ratio** | Energy below 1 kHz ÷ energy above it | BER |
+| **MFCC 1-20** | Spectrum shape on the human-hearing (Mel) scale | MFCC / Mel spectrogram |
+
+Below, a snore (left) is compared with a non-snore sound (right) in four views: waveform, FFT spectrum, spectrogram and MFCCs:
+
+![Snore vs non-snore](reports/figures/09_audio_snore_vs_non.png)
+
 **What the audio shows:** snores are low-pitched sounds. Compared with other bedroom sounds, they have a
 **lower zero-crossing rate** (0.108 vs 0.151), a **lower spectral centroid** (1,657 Hz vs 1,885 Hz), and
 much more energy below 1 kHz (log band-energy ratio **1.10 vs 0.29**).
+
+![Feature distributions](reports/figures/10_audio_feature_distributions.png)
 
 ### 4.3 Neural networks built from scratch in NumPy (Lecture 2)
 
@@ -120,10 +167,25 @@ any layer size, a softmax output for 3 classes, mini-batch training, L2 regulari
 > initialised as `random × 0.01`. Those tiny weights leave the ReLU network stuck in a bad local minimum (loss ≈ 0.48).
 > With **He initialisation** (`× sqrt(2/n)`) and 8 hidden neurons, the same code learns XOR: `[0 1 1 0]`.
 
+![Neural network](reports/figures/16_neural_network.png)
+
 | Model | Architecture | Data split | Result (held-out test set) | Baseline |
 |---|---|---|---|---|
 | **Snore detector** | 49 audio features → 32 ReLU → 1 sigmoid | 800 train / 200 test clips | **98.5 % accuracy**, sensitivity 99 %, specificity 98 % | Logistic regression: 91.0 % |
 | **Disorder-risk model** | 11 lifestyle features → 16 ReLU → 3 softmax | 280 train / 94 test people | **90.4 % accuracy**, macro-F1 0.88 | Majority class: 58.5 %, logistic regression: 90.4 % |
+
+| Snore detector: learning curve | Snore detector: confusion matrix |
+|---|---|
+| ![](reports/figures/12_snore_learning_curve.png) | ![](reports/figures/11_snore_confusion.png) |
+
+The snore detector made only **3 mistakes out of 200** test clips (2 false alarms, 1 missed snore).
+
+| Disorder model: loss & feature importance | Disorder model: confusion matrix |
+|---|---|
+| ![](reports/figures/07_disorder_model.png) | ![](reports/figures/08_disorder_confusion.png) |
+
+The most important inputs for the disorder model are **sleep duration, systolic BP, daily steps and age**: shuffling one of them costs
+the model 12-19 accuracy points.
 
 ### 4.4 Image processing: the spectrogram as a grey-level image (Lectures 3–5, OpenCV)
 
@@ -133,6 +195,25 @@ A night recording becomes a spectrogram, and the 0–1 kHz band is treated as a 
 `Gaussian blur 5×5` → `Otsu threshold (histogram-dependent technique, T = 102)` → `morphological open/close`
 → column activity profile → **sound events**. Sobel, Prewitt (kernels built with NumPy and applied with `filter2D`) and
 Canny show the event edges.
+
+![Image pipeline](reports/figures/15_image_pipeline.png)
+
+![Spectrogram image processing](reports/figures/13_spectrogram_image_processing.png)
+
+*From top to bottom: the grey image → blur → Otsu mask → Sobel → Prewitt → Canny → detected events. In the bottom panel, the shading is the
+ground truth (orange = snore, blue = other sound) and the blue line rises exactly where the sounds are.*
+
+| Event | Found by image segmentation (s) | P(snore) from NN | Prediction | Truth |
+|---|---|---|---|---|
+| 1 | 1.81 – 2.69 | 1.00 | 😴 snore | snore ✅ |
+| 2 | 4.78 – 5.84 | 0.00 | 🔈 other | other ✅ |
+| 3 | 7.50 – 8.53 | 1.00 | 😴 snore | snore ✅ |
+| 4 | 10.59 – 11.65 | 0.995 | 😴 snore | snore ✅ |
+| 5 | 13.62 – 14.66 | 0.00 | 🔈 other | other ✅ |
+| 6 | 15.86 – 16.91 | 0.998 | 😴 snore | snore ✅ |
+| 7 | 18.88 – 19.81 | 0.00 | 🔈 other | other ✅ |
+| 8 | 22.21 – 23.02 | 1.00 | 😴 snore | snore ✅ |
+| 9 | 24.61 – 25.57 | 0.999 | 😴 snore | snore ✅ |
 
 This gives a **two-stage pipeline**: *image segmentation finds where the sounds are*, and *the audio neural network
 decides whether each one is a snore*. On a 27-second test night made from 9 real dataset clips (6 snores and 3 other sounds,
@@ -145,9 +226,11 @@ movement episodes, and the % of time spent moving (a measure of restless sleep).
 **5.2–6.8 s** and **13.2–14.2 s**. *The demo clip is a synthetic test video generated by `train.py`. Users can upload
 their own night-camera video.*
 
+![Motion monitor](reports/screenshots/app_motion_monitor.png)
+
 ## 5. Data visualization
 
-13 static figures are saved in `reports/figures/`, and the app shows **interactive Plotly charts** (hover, filters) for the same views.
+13 charts and 4 diagrams are saved in `reports/figures/`, and the app shows **interactive Plotly charts** (hover, filters) for the same views.
 All charts use one colour-blind-checked palette (blue = None, orange = Insomnia/snore, green = Sleep Apnea).
 
 | Question | Chart | Why this chart |
@@ -163,12 +246,13 @@ All charts use one colour-blind-checked palette (blue = None, orange = Insomnia/
 | How good are the models? | Learning curves and confusion matrices | Shows training progress and error types |
 | When did the person snore or move? | Probability-per-window timeline and motion timeline | Turns a night into events you can act on |
 
-| | |
+| How common is each disorder? | Does weight matter? |
 |---|---|
-| ![](reports/figures/04_bmi_vs_disorder.png) | ![](reports/figures/02_duration_vs_quality.png) |
-| ![](reports/figures/06_occupation_disorder_rate.png) | ![](reports/figures/11_snore_confusion.png) |
+| ![](reports/figures/01_disorder_distribution.png) | ![](reports/figures/04_bmi_vs_disorder.png) |
+| **Does sleep length relate to quality?** | **Does stress affect quality?** |
+| ![](reports/figures/02_duration_vs_quality.png) | ![](reports/figures/03_stress_vs_quality.png) |
 
-![](reports/figures/09_audio_snore_vs_non.png)
+![Occupation](reports/figures/06_occupation_disorder_rate.png)
 
 ### Key findings
 * **Weight is the strongest risk factor:** BMI level correlates **r = 0.79** with having a disorder.
@@ -199,6 +283,19 @@ The analysis leads directly to these features and decisions in the app:
 
 A Streamlit web app with 6 pages:
 
+```
+ Sidebar                         Main area
+┌──────────────────────┐  ┌────────────────────────────────────────────┐
+│ 🌙 SleepSense         │  │  🏠 Overview        problem + scores        │
+│  ○ Overview          │  │  📊 Dashboard       filters → KPIs → charts │
+│  ○ Dashboard         │  │  🎙️ Snore Detector  audio → NN → report     │
+│  ○ Snore Detector    │──▶  🖼️ Image Lab       8 tabs of techniques    │
+│  ○ Image Lab         │  │  🎥 Motion Monitor  video → movement        │
+│  ○ Motion Monitor    │  │  🩺 Risk Check      form → NN → action plan │
+│  ○ Risk Check        │  └────────────────────────────────────────────┘
+└──────────────────────┘
+```
+
 | Page | What it does |
 |---|---|
 | 🏠 **Overview** | Problem, solution, audience, model scores, data sources |
@@ -207,6 +304,32 @@ A Streamlit web app with 6 pages:
 | 🖼️ **Image Lab** | Every image technique from the course on any uploaded image: sampling & quantisation, RGB channels, histogram equalisation, Gaussian/median blur, global/mean/P-tile/Otsu/adaptive/double thresholding, K-means, region growing, Sobel/Prewitt/Laplacian/Canny, image algebra (add, subtract, AND, NOT), JPEG vs PNG compression ratio and PSNR |
 | 🎥 **Sleep Motion Monitor** | Upload a video → frame-difference motion timeline, movement episodes, difference images and masks |
 | 🩺 **My Sleep Risk Check** | Lifestyle form (the snoring % is filled in automatically from the Snore Detector) → NumPy NN risk probabilities, referral flag, action plan |
+
+### Screenshots
+
+**🏠 Overview**
+![](reports/screenshots/app_overview.png)
+
+**📊 Sleep Data Dashboard** (interactive Plotly charts with gender / age / occupation filters)
+![](reports/screenshots/app_dashboard.png)
+
+**🎙️ Snore Detector**: audio properties, then the snore probability for each 1-second window
+![](reports/screenshots/app_snore_detector.png)
+
+**🎙️ Snore Detector**: spectrogram, MFCCs and frame features
+![](reports/screenshots/app_snore_analysis.png)
+
+**🎙️ Snore Detector**: the spectrogram treated as an image, and the segmented sound events
+![](reports/screenshots/app_snore_segmentation.png)
+
+**🖼️ Image Lab**: the Thresholding tab (global, mean, P-tile, Otsu, adaptive, double)
+![](reports/screenshots/app_image_lab.png)
+
+**🎥 Sleep Motion Monitor**: movement timeline from frame subtraction
+![](reports/screenshots/app_motion_monitor.png)
+
+**🩺 My Sleep Risk Check**: model probabilities and a personal action plan
+![](reports/screenshots/app_risk_check.png)
 
 ## 8. How to run it
 
@@ -251,7 +374,9 @@ SleepSense/
 │   └── SleepSense_Analysis.ipynb ← executed walkthrough
 ├── reports/
 │   ├── metrics.json             ← every number in this README
-│   └── figures/                 ← 13 PNG charts
+│   ├── make_diagrams.py         ← draws the architecture / pipeline / network diagrams
+│   ├── figures/                 ← 13 charts + 4 diagrams (PNG)
+│   └── screenshots/             ← screenshots of every app page
 └── assets/demo/                 ← demo night recording, sample clips, synthetic motion video
 ```
 
@@ -283,4 +408,3 @@ SleepSense/
 ---
 *Data: Kaggle, "Sleep Health and Lifestyle Dataset" (uom190346a) and "Snoring" (tareqkhanemu).
 For education only.*
-"# SleepSense" 

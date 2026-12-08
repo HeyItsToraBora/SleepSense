@@ -60,6 +60,10 @@ def style(fig, h=360):
 
 
 def show_gray(img, caption):
+    img = np.ascontiguousarray(img)
+    h, w = img.shape[:2]
+    if w > 5 * h:                       # very wide spectrogram strips -> make them readable
+        img = cv2.resize(img, (w, w // 5), interpolation=cv2.INTER_NEAREST)
     st.image(img, caption=caption, width="stretch", clamp=True)
 
 
