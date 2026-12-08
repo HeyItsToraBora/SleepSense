@@ -24,7 +24,7 @@ from src import image_processing as ip          # noqa: E402
 from src import sleep_analysis as sa            # noqa: E402
 from src.nn_numpy import NumpyNeuralNetwork     # noqa: E402
 
-st.set_page_config(page_title="SleepSense", page_icon="🌙", layout="wide")
+st.set_page_config(page_title="SleepSense", layout="wide")
 
 BLUE, ORANGE, AQUA, INK2 = "#257de0", "#f47230", "#00b894", "#666666"
 CLASS_COLORS = {"None": BLUE, "Insomnia": ORANGE, "Sleep Apnea": AQUA}
@@ -68,14 +68,14 @@ def show_gray(img, caption):
 
 
 # ------------------------------------------------------------------ sidebar
-PAGES = ["🏠 Overview", "📊 Sleep Data Dashboard", "🎙️ Snore Detector (Audio)",
-         "🖼️ Image Lab", "🎥 Sleep Motion Monitor (Video)", "🩺 My Sleep Risk Check"]
-st.sidebar.title("🌙 SleepSense")
+PAGES = ["Overview", "Sleep Data Dashboard", "Snore Detector (Audio)",
+         "Image Lab", "Sleep Motion Monitor (Video)", "My Sleep Risk Check"]
+st.sidebar.title("SleepSense")
 st.sidebar.caption("Smart Sleep & Snoring Health Monitor")
 page = st.sidebar.radio("Go to", PAGES)
 st.sidebar.markdown("---")
 st.sidebar.caption("Advanced Multimedia - 12th exam project.\n\n"
-                   "⚠️ Screening & education tool, not a medical diagnosis.")
+                   "Screening & education tool, not a medical diagnosis.")
 
 metrics = load_metrics()
 df = load_sleep()
@@ -84,28 +84,29 @@ snore_net, disorder_net = load_models()
 
 # ================================================================== 1. OVERVIEW
 if page == PAGES[0]:
-    st.title("🌙 SleepSense")
+    st.title("SleepSense")
     st.subheader("Detect snoring and sleep-disorder risk at home using audio, image, video and data analysis")
     c1, c2 = st.columns([3, 2])
     with c1:
         st.markdown("""
-**Problem.** Sleep apnea and insomnia are very common but most people never get tested:
-a sleep-lab study (polysomnography) is expensive, has long waiting lists, and is done in an
-unfamiliar room for one night only. Loud, regular snoring is the most common warning sign of
-obstructive sleep apnea, yet the person snoring usually doesn't know how often it happens.
+#### Problem
+Sleep apnea and insomnia are common, but most people never get tested. A sleep lab study
+(polysomnography) is expensive, has long waiting lists, and only records one night in an
+unfamiliar room. Loud, regular snoring is the most common sign of sleep apnea, but people who
+snore usually don't know how often it happens.
 
-**Solution.** SleepSense turns a phone recording and a few lifestyle answers into a
-screening report:
+#### What the app does
+It uses a phone recording and a few lifestyle answers to give a screening report:
 
-1. **🎙️ Audio** - a night recording is cut into 1-second windows; each window is
-   described by MFCCs, zero-crossing rate, RMS energy, spectral centroid and band-energy ratio,
-   then classified *snore / not snore* by a neural network written from scratch in NumPy.
-2. **🖼️ Image** - the spectrogram is treated as an image; blur + Otsu thresholding segments the
-   sound events, Sobel / Prewitt / Canny show their edges.
-3. **🎥 Video** - optional bedroom camera: frame subtraction measures restless movement.
-4. **📊 Data** - 374 people (Kaggle) show which lifestyle factors go with sleep disorders;
-   a second NumPy network estimates *None / Insomnia / Sleep Apnea* risk.
-5. **🩺 Action** - a personal report with concrete next steps and a "see a doctor" flag.
+1. Audio: the recording is split into 1-second windows. Each window is described by MFCCs,
+   zero-crossing rate, RMS energy, spectral centroid and band energy ratio, and a neural network
+   (written in NumPy) decides if it is a snore.
+2. Image: the spectrogram is treated as an image. Blur and Otsu thresholding find the sound
+   events, and Sobel, Prewitt and Canny show their edges.
+3. Video (optional): frame subtraction on a bedroom video measures how much the person moves.
+4. Data: 374 people from Kaggle show which lifestyle factors are linked to sleep disorders, and a
+   second network estimates the risk of insomnia or sleep apnea.
+5. Result: a personal action plan, and a recommendation to see a doctor when needed.
 """)
     with c2:
         sm, dm = metrics.get("snore_model", {}), metrics.get("disorder_model", {})
@@ -117,10 +118,10 @@ screening report:
         st.metric("Lifestyle records / audio clips analysed", "374 / 1,000")
     st.markdown("#### Who is it for?")
     st.markdown("""
-- **Adults who snore** (and their partners) who want to know *how much* before booking a sleep study.
-- **High-risk groups found in the data**: overweight / obese people, people with high blood pressure,
-  short sleepers (<7 h) and high-stress jobs (sales, nursing).
-- **GPs and sleep clinics**, as a cheap pre-screening step to prioritise who gets a full sleep study.
+- Adults who snore, and their partners, who want to know how much before booking a sleep study.
+- Higher-risk groups from the data: overweight or obese people, people with high blood pressure,
+  people who sleep under 7 hours, and high-stress jobs (sales, nursing).
+- GPs and sleep clinics, as a cheap first check to decide who needs a full sleep study.
 """)
     st.markdown("#### Data sources (Kaggle)")
     st.markdown("""
@@ -135,16 +136,16 @@ screening report:
 
 # ================================================================== 2. DASHBOARD
 elif page == PAGES[1]:
-    st.title("📊 Sleep Health & Lifestyle - analysis")
+    st.title("Sleep Health & Lifestyle - analysis")
     with st.expander("Data cleaning steps (Lecture 1: knowledge-discovery process)"):
         q = metrics.get("lifestyle_quality", {})
         st.markdown(f"""
-- **Rows / columns:** {q.get('rows')} / {q.get('columns')}
-- **Missing values:** `Sleep Disorder` empty for {q.get('missing_per_column', {}).get('Sleep Disorder')} people → means *no disorder* → filled with **"None"**.
-- **Inconsistent categories:** `Normal Weight` (21) and `Normal` (195) merged into **Normal**.
-- **Transformation:** `Blood Pressure` text like `126/83` split into numeric **Systolic** and **Diastolic**.
-- **New features:** BMI level (0/1/2), Gender_Male, Has Disorder, Short sleeper (<7 h), Hypertension (≥130/80), Age group.
-- **Note:** {q.get('duplicate_rows_excluding_id')} rows repeat another row except for the ID - the Kaggle data is partly synthetic, so results are a demonstration and must be validated on clinical data.
+- Rows / columns: {q.get('rows')} / {q.get('columns')}
+- Missing values: `Sleep Disorder` is empty for {q.get('missing_per_column', {}).get('Sleep Disorder')} people. Empty means no disorder, so it was filled with "None".
+- Same category with two names: `Normal Weight` (21) and `Normal` (195) were merged into Normal.
+- Blood pressure text like `126/83` was split into Systolic and Diastolic columns.
+- New columns: BMI level (0/1/2), Gender_Male, Has Disorder, Short sleeper (<7 h), Hypertension (>=130/80), Age group.
+- {q.get('duplicate_rows_excluding_id')} rows are the same as another row apart from the ID. The Kaggle data is partly synthetic, so the results would need to be checked on real clinical data.
 """)
     f1, f2, f3 = st.columns(3)
     g = f1.multiselect("Gender", sorted(df["Gender"].unique()), default=sorted(df["Gender"].unique()))
@@ -202,15 +203,15 @@ elif page == PAGES[1]:
                     zmin=-1, zmax=1, title="Correlation matrix")
     c2.plotly_chart(style(fig, 420), width="stretch")
 
-    st.markdown("#### Key findings")
+    st.markdown("#### Findings")
     hr = metrics.get("hypertension_disorder_rate", {})
     ss = metrics.get("short_sleeper_quality", {})
     st.markdown(f"""
-- **Weight is the strongest signal:** BMI level correlates **r = {metrics['corr_with_disorder']['BMI_Level']:.2f}** with having a disorder; ~87% of overweight and 100% of obese people have one, vs ~7% of normal-weight people.
-- **Blood pressure:** {float(hr.get('1', 0)):.0%} of people with BP ≥ 130/80 have a disorder vs {float(hr.get('0', 0)):.0%} below it.
-- **Sleep duration drives quality** (r = {metrics['corr_with_quality']['Sleep Duration']:.2f}); short sleepers (<7 h) rate quality {ss.get('1')} vs {ss.get('0')}.
-- **Stress destroys quality** (r = {metrics['corr_with_quality']['Stress Level']:.2f}).
-- **Riskiest jobs:** salespeople (94%) and nurses (88%) - good targets for workplace screening.
+- Weight has the strongest link: BMI level and having a disorder have r = {metrics['corr_with_disorder']['BMI_Level']:.2f}. About 87% of overweight and all obese people have a disorder, compared with about 7% of normal-weight people.
+- Blood pressure: {float(hr.get('1', 0)):.0%} of people with BP of 130/80 or more have a disorder, compared with {float(hr.get('0', 0)):.0%} below that.
+- Sleep duration and quality are closely related (r = {metrics['corr_with_quality']['Sleep Duration']:.2f}). People sleeping under 7 h rate their sleep {ss.get('1')} on average, others {ss.get('0')}.
+- Stress has the strongest negative link with sleep quality (r = {metrics['corr_with_quality']['Stress Level']:.2f}).
+- Salespeople (94%) and nurses (88%) have the highest disorder rates, so they would be a good group for workplace screening.
 """)
     with st.expander("Show the data table"):
         st.dataframe(d, width="stretch")
@@ -219,7 +220,7 @@ elif page == PAGES[1]:
 
 # ================================================================== 3. AUDIO
 elif page == PAGES[2]:
-    st.title("🎙️ Snore Detector")
+    st.title("Snore Detector")
     st.caption("Upload a WAV recording (any length), record with your microphone, or use a demo file.")
     src = st.radio("Audio source", ["Demo night recording (27 s)", "Demo snore clip", "Demo non-snore clip",
                                     "Upload a WAV file", "Record with microphone"], horizontal=True)
@@ -242,20 +243,20 @@ elif page == PAGES[2]:
 
     st.audio(data, format="audio/wav")
     info = ap.file_info(data)
-    st.markdown("##### 1 · Digital audio properties (Lecture 6)")
+    st.markdown("##### 1. Digital audio properties (Lecture 6)")
     cols = st.columns(6)
     for c, (k_, lab) in zip(cols, [("sampling_rate_hz", "Sampling rate (Hz)"), ("bit_depth", "Bit depth"),
                                    ("channels", "Channels"), ("duration_s", "Duration (s)"),
                                    ("bit_rate_kbps", "Bit rate (kbps)"), ("uncompressed_size_kb", "Size (KB)")]):
         c.metric(lab, info[k_])
-    st.caption(f"Size = sampling rate × bit depth × channels × duration ÷ 8. "
-               f"Pre-processing: stereo→mono, resampled to {ap.TARGET_SR} Hz, peak-normalised.")
+    st.caption(f"Size = sampling rate x bit depth x channels x duration / 8. "
+               f"Pre-processing: stereo->mono, resampled to {ap.TARGET_SR} Hz, peak-normalised.")
 
     y, sr = ap.load_audio(data)
     t = np.arange(len(y)) / sr
     step = max(1, len(y) // 8000)
 
-    st.markdown("##### 2 · Snoring detection (NumPy neural network, 1-s windows)")
+    st.markdown("##### 2. Snoring detection (NumPy neural network, 1-s windows)")
     scaler = sa.StandardScaler.from_dict(snore_net.extra["scaler"])
     wins = ap.split_into_windows(y, sr, 1.0, 0.5)
     rows = []
@@ -284,14 +285,14 @@ elif page == PAGES[2]:
                       title="Snore probability per window (orange = snoring)", xaxis_title="time (s)")
     st.plotly_chart(style(fig, 320), width="stretch")
     if snore_pct > 0.3:
-        st.error("🔴 Frequent snoring detected. Combined with daytime sleepiness, high blood pressure or a BMI ≥ 25 "
+        st.error("Frequent snoring detected. Combined with daytime sleepiness, high blood pressure or a BMI >= 25 "
                  "this is a reason to ask a doctor about a sleep-apnea test.")
     elif snore_pct > 0.1:
-        st.warning("🟠 Occasional snoring detected. Try side-sleeping, avoid alcohol before bed, and record again.")
+        st.warning("Occasional snoring detected. Try side-sleeping, avoid alcohol before bed, and record again.")
     else:
-        st.success("🟢 Little or no snoring detected in this recording.")
+        st.success("Little or no snoring detected in this recording.")
 
-    st.markdown("##### 3 · Time & frequency analysis (Lecture 7)")
+    st.markdown("##### 3. Time and frequency analysis (Lecture 7)")
     feats = ap.frame_features(y, sr)
     ft = np.arange(len(feats["rms"])) * ap.HOP / sr
     c1, c2 = st.columns(2)
@@ -322,7 +323,7 @@ elif page == PAGES[2]:
     st.caption("Snores are low-pitched: they have a lower zero-crossing rate and spectral centroid and most of "
                "their energy below 1 kHz (high band-energy ratio).")
 
-    st.markdown("##### 4 · Spectrogram as an image → event segmentation (Lectures 4 & OpenCV)")
+    st.markdown("##### 4. Spectrogram as an image -> event segmentation (Lecture 4, OpenCV)")
     seg = ip.snore_events_from_spectrogram(S, sr, ap.HOP)
     c1, c2 = st.columns(2)
     with c1:
@@ -333,13 +334,13 @@ elif page == PAGES[2]:
         show_gray(ip.prewitt(seg["gray"]), "Prewitt gradient")
     if seg["events"]:
         ev = pd.DataFrame(seg["events"], columns=["start (s)", "end (s)"])
-        st.write(f"**{len(ev)} sound events** segmented from the image:")
+        st.write(f"{len(ev)} sound events were found in the image:")
         st.dataframe(ev, width="stretch", hide_index=True)
 
 
 # ================================================================== 4. IMAGE LAB
 elif page == PAGES[3]:
-    st.title("🖼️ Image Lab")
+    st.title("Image Lab")
     st.caption("Every image technique from the lectures, applied to an image you choose. "
                "Default: the spectrogram of the demo night recording.")
     up = st.file_uploader("Upload an image (jpg / png) - e.g. a sleep-tracker screenshot or a bedroom photo",
@@ -361,14 +362,14 @@ elif page == PAGES[3]:
     tabs = st.tabs(["Fundamentals", "Histogram", "Smoothing", "Thresholding", "Segmentation", "Edges", "Algebra", "Compression"])
     with tabs[0]:
         c1, c2, c3 = st.columns(3)
-        c1.image(rgb, caption=f"Original colour image {img.shape[1]}×{img.shape[0]}, 3 channels (B,G,R)", width="stretch")
+        c1.image(rgb, caption=f"Original colour image {img.shape[1]}x{img.shape[0]}, 3 channels (B,G,R)", width="stretch")
         c2.image(gray, caption="Grayscale (cv2.COLOR_BGR2GRAY), 1 channel", width="stretch")
         b, g_, r = cv2.split(img)
         c3.image(r, caption="Red channel only", width="stretch")
         f = st.slider("Sampling: keep 1 of every N pixels", 1, 32, 8)
         lv = st.select_slider("Quantisation: grey levels", [2, 4, 8, 16, 32, 64, 128, 256], 8)
         c1, c2 = st.columns(2)
-        c1.image(ip.downsample(gray, f), caption=f"Down-sampled ×{f} (fewer samples = pixelation)", width="stretch")
+        c1.image(ip.downsample(gray, f), caption=f"Down-sampled x{f} (fewer samples = pixelation)", width="stretch")
         c2.image(ip.quantize(gray, lv).astype(np.uint8), caption=f"{lv} grey levels ({int(np.log2(lv))} bits/pixel)", width="stretch")
     with tabs[1]:
         eq = ip.equalize(gray)
@@ -384,12 +385,12 @@ elif page == PAGES[3]:
         noisy = np.clip(gray.astype(int) + np.random.default_rng(0).normal(0, 25, gray.shape), 0, 255).astype(np.uint8)
         c1, c2, c3 = st.columns(3)
         c1.image(noisy, caption="Image + Gaussian noise (image addition)", width="stretch")
-        c2.image(ip.gaussian_blur(noisy, k), caption=f"Gaussian blur {k}×{k}", width="stretch")
-        c3.image(ip.median_blur(noisy, k), caption=f"Median blur {k}×{k}", width="stretch")
+        c2.image(ip.gaussian_blur(noisy, k), caption=f"Gaussian blur {k}x{k}", width="stretch")
+        c3.image(ip.median_blur(noisy, k), caption=f"Median blur {k}x{k}", width="stretch")
     with tabs[3]:
         T = st.slider("Global threshold T", 0, 255, 127)
         p = st.slider("P-tile: object area fraction", 0.05, 0.9, 0.2)
-        t1, t2 = st.slider("Double threshold T1 < pixel ≤ T2", 0, 255, (80, 180))
+        t1, t2 = st.slider("Double threshold T1 < pixel <= T2", 0, 255, (80, 180))
         Tm, mean_img = ip.threshold_mean(gray)
         Tp, pt_img = ip.threshold_ptile(gray, p)
         To, otsu_img = ip.threshold_otsu(gray)
@@ -406,7 +407,7 @@ elif page == PAGES[3]:
         c1.image(cv2.cvtColor(ip.kmeans_segment(img, k), cv2.COLOR_BGR2RGB), caption=f"K-means colour segmentation, K={k}", width="stretch")
         sy = st.slider("Region-growing seed row", 0, gray.shape[0] - 1, gray.shape[0] // 2)
         sx = st.slider("Region-growing seed column", 0, gray.shape[1] - 1, gray.shape[1] // 2)
-        th = st.slider("Homogeneity |f(seed) - f(p)| ≤", 1, 60, 15)
+        th = st.slider("Homogeneity |f(seed) - f(p)| <=", 1, 60, 15)
         small = cv2.resize(gray, (gray.shape[1] // 2, gray.shape[0] // 2))
         mask = ip.region_grow(small, (sy // 2, sx // 2), th)
         vis = cv2.cvtColor(small, cv2.COLOR_GRAY2RGB)
@@ -419,7 +420,7 @@ elif page == PAGES[3]:
         cs[0].image(ip.sobel(gray), caption="Sobel |G|", width="stretch")
         cs[1].image(ip.prewitt(gray), caption="Prewitt (NumPy kernels + filter2D)", width="stretch")
         cs[2].image(ip.laplacian(gray), caption="Laplacian", width="stretch")
-        cs[3].image(ip.canny(gray, lo, hi), caption="Canny (blur→Sobel→NMS→hysteresis)", width="stretch")
+        cs[3].image(ip.canny(gray, lo, hi), caption="Canny (blur->Sobel->NMS->hysteresis)", width="stretch")
     with tabs[6]:
         shifted = np.roll(gray, 15, axis=1)
         _, binm = ip.threshold_otsu(gray)
@@ -438,21 +439,21 @@ elif page == PAGES[3]:
 | | Raw | JPEG q={q} (lossy) | PNG (lossless) |
 |---|---|---|---|
 | Size | {inf['raw_bytes']/1024:.0f} KB | {inf['compressed_bytes']/1024:.1f} KB | {png['compressed_bytes']/1024:.1f} KB |
-| Compression ratio | 1 : 1 | **{inf['compression_ratio']} : 1** | **{png['compression_ratio']} : 1** |
-| Quality (PSNR) | - | {inf['psnr_db']} dB | ∞ (identical) |
+| Compression ratio | 1 : 1 | {inf['compression_ratio']} : 1 | {png['compression_ratio']} : 1 |
+| Quality (PSNR) | - | {inf['psnr_db']} dB | inf (identical) |
 """)
 
 
 # ================================================================== 5. VIDEO
 elif page == PAGES[4]:
-    st.title("🎥 Sleep Motion Monitor")
-    st.caption("Restless sleep = many body movements. Frame subtraction (Lecture 5) finds them: "
-               "grey → Gaussian blur → |frame(t) − frame(t−1)| → threshold → dilate → contours.")
+    st.title("Sleep Motion Monitor")
+    st.caption("Restless sleep means a lot of movement. Frame subtraction (Lecture 5) is used to find it: "
+               "grey -> Gaussian blur -> |frame(t) - frame(t-1)| -> threshold -> dilate -> contours.")
     choice = st.radio("Video", ["Synthetic demo clip (20 s)", "Upload a video"], horizontal=True)
     path = None
     if choice.startswith("Synthetic"):
         path = str(DEMO / "synthetic_bedroom_motion.mp4")
-        st.info("The demo clip is a **synthetic test video** (a drawn 'sleeper' that turns over twice). "
+        st.info("The demo clip is a synthetic test video (a drawn 'sleeper' that turns over twice). "
                 "Upload your own night-camera video to analyse a real one.")
     else:
         up = st.file_uploader("Video (mp4 / avi / mov)", type=["mp4", "avi", "mov", "mkv"])
@@ -482,19 +483,19 @@ elif page == PAGES[4]:
     for ex in res["examples"][:2]:
         cs = st.columns(3)
         cs[0].image(cv2.cvtColor(ex["frame"], cv2.COLOR_BGR2RGB), caption=f"t = {ex['time']:.1f}s - detected movement", width="stretch")
-        cs[1].image(ip.to_uint8(ex["diff"]), caption="Difference image |f(t) − f(t−1)|", width="stretch")
+        cs[1].image(ip.to_uint8(ex["diff"]), caption="Difference image |f(t) - f(t-1)|", width="stretch")
         cs[2].image(ex["mask"], caption="Thresholded + dilated mask", width="stretch")
 
 
 # ================================================================== 6. RISK CHECK
 elif page == PAGES[5]:
-    st.title("🩺 My Sleep Risk Check")
+    st.title("My Sleep Risk Check")
     st.caption("Answer a few questions. A NumPy neural network trained on the Kaggle data estimates your risk.")
     with st.form("risk"):
         c1, c2, c3 = st.columns(3)
         age = c1.number_input("Age", 18, 90, 35)
         gender = c1.selectbox("Gender", ["Male", "Female"])
-        bmi = c1.selectbox("BMI category", sa.BMI_ORDER, help="BMI = weight(kg) / height(m)². Normal < 25, Overweight 25-30, Obese ≥ 30")
+        bmi = c1.selectbox("BMI category", sa.BMI_ORDER, help="BMI = weight(kg) / height(m)^2. Normal < 25, Overweight 25-30, Obese >= 30")
         dur = c2.slider("Average sleep (hours)", 4.0, 10.0, 7.0, 0.1)
         qual = c2.slider("Sleep quality (1-10)", 1, 10, 7)
         stress = c2.slider("Stress level (1-10)", 1, 10, 5)
@@ -518,29 +519,29 @@ elif page == PAGES[5]:
         c1.plotly_chart(style(fig, 260).update_layout(showlegend=False), width="stretch")
         actions = []
         if dur < 7:
-            actions.append(f"⏰ You sleep {dur:.1f} h. Adults need 7-9 h; in the data, people under 7 h rate quality ~2 points lower. Fix a bedtime that gives 7+ h.")
+            actions.append(f"You sleep {dur:.1f} h. Adults need 7-9 h; in the data, people under 7 h rate quality ~2 points lower. Fix a bedtime that gives 7+ h.")
         if stress >= 7:
-            actions.append("🧘 High stress is the strongest single predictor of poor quality (r = −0.90). Try a 10-min wind-down routine (breathing, no screens).")
+            actions.append("High stress is the strongest single predictor of poor quality (r = -0.90). Try a 10-min wind-down routine (breathing, no screens).")
         if bmi != "Normal":
-            actions.append("⚖️ Overweight/obese people in the data had a disorder ~87-100% of the time. Even 5-10% weight loss reduces snoring and apnea severity.")
+            actions.append("Overweight/obese people in the data had a disorder ~87-100% of the time. Even 5-10% weight loss reduces snoring and apnea severity.")
         if sys_bp >= 130 or dia_bp >= 80:
-            actions.append("🩸 Blood pressure ≥ 130/80: 46% of such people had a disorder vs 5% below it. Get BP checked; untreated apnea raises BP.")
+            actions.append("Blood pressure >= 130/80: 46% of such people had a disorder vs 5% below it. Get BP checked; untreated apnea raises BP.")
         if act < 30:
-            actions.append("🚶 Move more: aim for 30+ minutes of activity a day.")
+            actions.append("Move more: aim for 30+ minutes of activity a day.")
         if snore_pct >= 30:
-            actions.append("😴 Frequent snoring was recorded. Sleep on your side, avoid alcohol and sedatives before bed, and re-record for several nights.")
+            actions.append("Frequent snoring was recorded. Sleep on your side, avoid alcohol and sedatives before bed, and re-record for several nights.")
         refer = (p[2] > 0.5) or (snore_pct >= 30 and (bmi != "Normal" or sys_bp >= 130)) or p[1] > 0.5
         with c2:
             top = sa.CLASSES[int(p.argmax())]
             if refer:
-                st.error(f"**Recommendation: talk to a doctor about a sleep study.** Most likely pattern: **{top}**.")
+                st.error(f"Recommendation: talk to a doctor about a sleep study. Most likely pattern: {top}.")
             elif top != "None":
-                st.warning(f"Some risk signs for **{top}**. Follow the steps below and re-check in 2-4 weeks.")
+                st.warning(f"Some risk signs for {top}. Follow the steps below and re-check in 2-4 weeks.")
             else:
                 st.success("Low risk profile. Keep your current habits.")
-            st.markdown("**Your action plan**")
-            for a in actions or ["✅ No specific risk factors found in your answers."]:
+            st.markdown("##### Your action plan")
+            for a in actions or ["No specific risk factors found in your answers."]:
                 st.markdown(f"- {a}")
-        st.caption("Model: 11 inputs → 16 ReLU → 3 softmax, trained from scratch in NumPy on 280 people, "
+        st.caption("Model: 11 inputs -> 16 ReLU -> 3 softmax, trained from scratch in NumPy on 280 people, "
                    f"test accuracy {metrics.get('disorder_model', {}).get('nn_test_accuracy', 0):.0%}. "
                    "Screening only - not a diagnosis.")
