@@ -1,0 +1,438 @@
+{
+  "lifestyle_quality": {
+    "rows": 374,
+    "columns": 13,
+    "missing_per_column": {
+      "Sleep Disorder": 219
+    },
+    "duplicate_rows_excluding_id": 242,
+    "bmi_categories_raw": {
+      "Normal": 195,
+      "Overweight": 148,
+      "Normal Weight": 21,
+      "Obese": 10
+    }
+  },
+  "disorder_counts": {
+    "None": 219,
+    "Insomnia": 77,
+    "Sleep Apnea": 78
+  },
+  "means_by_disorder": {
+    "None": {
+      "Age": 39.04,
+      "Sleep Duration": 7.36,
+      "Quality of Sleep": 7.63,
+      "Physical Activity Level": 57.95,
+      "Stress Level": 5.11,
+      "Heart Rate": 69.02,
+      "Daily Steps": 6852.97,
+      "Systolic BP": 124.05,
+      "Diastolic BP": 81.0
+    },
+    "Insomnia": {
+      "Age": 43.52,
+      "Sleep Duration": 6.59,
+      "Quality of Sleep": 6.53,
+      "Physical Activity Level": 46.82,
+      "Stress Level": 5.87,
+      "Heart Rate": 70.47,
+      "Daily Steps": 5901.3,
+      "Systolic BP": 132.04,
+      "Diastolic BP": 86.86
+    },
+    "Sleep Apnea": {
+      "Age": 49.71,
+      "Sleep Duration": 7.03,
+      "Quality of Sleep": 7.21,
+      "Physical Activity Level": 74.79,
+      "Stress Level": 5.67,
+      "Heart Rate": 73.09,
+      "Daily Steps": 7619.23,
+      "Systolic BP": 137.77,
+      "Diastolic BP": 92.72
+    }
+  },
+  "bmi_vs_disorder_pct": {
+    "Normal": {
+      "None": 92.6,
+      "Insomnia": 4.2,
+      "Sleep Apnea": 3.2
+    },
+    "Overweight": {
+      "None": 12.8,
+      "Insomnia": 43.2,
+      "Sleep Apnea": 43.9
+    },
+    "Obese": {
+      "None": 0.0,
+      "Insomnia": 40.0,
+      "Sleep Apnea": 60.0
+    }
+  },
+  "occupation": [
+    {
+      "Occupation": "Sales Representative",
+      "people": 2,
+      "sleep_hours": 5.9,
+      "quality": 4.0,
+      "stress": 8.0,
+      "disorder_rate": 1.0
+    },
+    {
+      "Occupation": "Salesperson",
+      "people": 32,
+      "sleep_hours": 6.4,
+      "quality": 6.0,
+      "stress": 7.0,
+      "disorder_rate": 0.94
+    },
+    {
+      "Occupation": "Nurse",
+      "people": 73,
+      "sleep_hours": 7.06,
+      "quality": 7.37,
+      "stress": 5.55,
+      "disorder_rate": 0.88
+    },
+    {
+      "Occupation": "Teacher",
+      "people": 40,
+      "sleep_hours": 6.69,
+      "quality": 6.98,
+      "stress": 4.53,
+      "disorder_rate": 0.78
+    },
+    {
+      "Occupation": "Scientist",
+      "people": 4,
+      "sleep_hours": 6.0,
+      "quality": 5.0,
+      "stress": 7.0,
+      "disorder_rate": 0.5
+    },
+    {
+      "Occupation": "Software Engineer",
+      "people": 4,
+      "sleep_hours": 6.75,
+      "quality": 6.5,
+      "stress": 6.0,
+      "disorder_rate": 0.25
+    },
+    {
+      "Occupation": "Accountant",
+      "people": 37,
+      "sleep_hours": 7.11,
+      "quality": 7.89,
+      "stress": 4.59,
+      "disorder_rate": 0.19
+    },
+    {
+      "Occupation": "Lawyer",
+      "people": 47,
+      "sleep_hours": 7.41,
+      "quality": 7.89,
+      "stress": 5.06,
+      "disorder_rate": 0.11
+    },
+    {
+      "Occupation": "Doctor",
+      "people": 71,
+      "sleep_hours": 6.97,
+      "quality": 6.65,
+      "stress": 6.73,
+      "disorder_rate": 0.1
+    },
+    {
+      "Occupation": "Engineer",
+      "people": 63,
+      "sleep_hours": 7.99,
+      "quality": 8.41,
+      "stress": 3.89,
+      "disorder_rate": 0.1
+    },
+    {
+      "Occupation": "Manager",
+      "people": 1,
+      "sleep_hours": 6.9,
+      "quality": 7.0,
+      "stress": 5.0,
+      "disorder_rate": 0.0
+    }
+  ],
+  "corr_with_quality": {
+    "Stress Level": -0.9,
+    "Heart Rate": -0.66,
+    "BMI_Level": -0.32,
+    "Has Disorder": -0.31,
+    "Systolic BP": -0.12,
+    "Diastolic BP": -0.11,
+    "Daily Steps": 0.02,
+    "Physical Activity Level": 0.19,
+    "Age": 0.47,
+    "Sleep Duration": 0.88
+  },
+  "corr_with_disorder": {
+    "Sleep Duration": -0.34,
+    "Quality of Sleep": -0.31,
+    "Daily Steps": -0.03,
+    "Physical Activity Level": 0.07,
+    "Stress Level": 0.18,
+    "Heart Rate": 0.33,
+    "Age": 0.43,
+    "Systolic BP": 0.69,
+    "Diastolic BP": 0.71,
+    "BMI_Level": 0.79
+  },
+  "hypertension_disorder_rate": {
+    "0": 0.048,
+    "1": 0.461
+  },
+  "short_sleeper_quality": {
+    "0": 8.15,
+    "1": 6.14
+  },
+  "disorder_model": {
+    "architecture": "11 -> 16 ReLU -> 3 softmax (NumPy, from scratch)",
+    "train_size": 280,
+    "test_size": 94,
+    "nn_test_accuracy": 0.904,
+    "nn_macro_f1": 0.881,
+    "logreg_baseline_accuracy": 0.904,
+    "majority_class_baseline": 0.585,
+    "confusion_matrix": [
+      [
+        50,
+        1,
+        4
+      ],
+      [
+        0,
+        16,
+        3
+      ],
+      [
+        0,
+        1,
+        19
+      ]
+    ],
+    "report": {
+      "None": {
+        "precision": 1.0,
+        "recall": 0.9090909090909091,
+        "f1-score": 0.9523809523809523,
+        "support": 55.0
+      },
+      "Insomnia": {
+        "precision": 0.8888888888888888,
+        "recall": 0.8421052631578947,
+        "f1-score": 0.8648648648648649,
+        "support": 19.0
+      },
+      "Sleep Apnea": {
+        "precision": 0.7307692307692307,
+        "recall": 0.95,
+        "f1-score": 0.8260869565217391,
+        "support": 20.0
+      },
+      "accuracy": 0.9042553191489362,
+      "macro avg": {
+        "precision": 0.8732193732193733,
+        "recall": 0.9003987240829346,
+        "f1-score": 0.8811109245891854,
+        "support": 94.0
+      },
+      "weighted avg": {
+        "precision": 0.920258228768867,
+        "recall": 0.9042553191489362,
+        "f1-score": 0.9078204674874425,
+        "support": 94.0
+      }
+    }
+  },
+  "disorder_feature_importance": {
+    "Sleep Duration": 0.1872,
+    "Systolic BP": 0.1638,
+    "Daily Steps": 0.1298,
+    "Age": 0.125,
+    "Gender_Male": 0.0915,
+    "BMI_Level": 0.0766,
+    "Heart Rate": 0.0729,
+    "Quality of Sleep": 0.0441,
+    "Stress Level": 0.0271,
+    "Physical Activity Level": 0.0043,
+    "Diastolic BP": -0.0005
+  },
+  "audio_raw_formats": {
+    "files": 1000,
+    "sampling_rates": {
+      "44100": 508,
+      "48000": 492
+    },
+    "channels": {
+      "2": 548,
+      "1": 452
+    },
+    "bit_depths": {
+      "16": 1000
+    },
+    "durations_s": {
+      "1.0": 1000
+    }
+  },
+  "audio_feature_means": {
+    "non_snoring": {
+      "rms_mean": 0.209,
+      "zcr_mean": 0.151,
+      "centroid_mean": 1884.908,
+      "rolloff_mean": 3673.812,
+      "log_ber_mean": 0.285
+    },
+    "snoring": {
+      "rms_mean": 0.17,
+      "zcr_mean": 0.108,
+      "centroid_mean": 1656.866,
+      "rolloff_mean": 3454.529,
+      "log_ber_mean": 1.096
+    }
+  },
+  "snore_model": {
+    "architecture": "49 audio features -> 32 ReLU -> 1 sigmoid (NumPy, from scratch)",
+    "train_size": 800,
+    "test_size": 200,
+    "nn_test_accuracy": 0.985,
+    "sensitivity_snore_recall": 0.99,
+    "specificity": 0.98,
+    "logreg_baseline_accuracy": 0.91,
+    "confusion_matrix": [
+      [
+        98,
+        2
+      ],
+      [
+        1,
+        99
+      ]
+    ]
+  },
+  "spectrogram_segmentation": {
+    "otsu_threshold": 102,
+    "events": [
+      {
+        "start": 1.81,
+        "end": 2.69,
+        "p_snore": 1.0,
+        "label": "snore"
+      },
+      {
+        "start": 4.78,
+        "end": 5.84,
+        "p_snore": 0.002,
+        "label": "other"
+      },
+      {
+        "start": 7.5,
+        "end": 8.53,
+        "p_snore": 1.0,
+        "label": "snore"
+      },
+      {
+        "start": 10.59,
+        "end": 11.65,
+        "p_snore": 0.995,
+        "label": "snore"
+      },
+      {
+        "start": 13.62,
+        "end": 14.66,
+        "p_snore": 0.002,
+        "label": "other"
+      },
+      {
+        "start": 15.86,
+        "end": 16.91,
+        "p_snore": 0.998,
+        "label": "snore"
+      },
+      {
+        "start": 18.88,
+        "end": 19.81,
+        "p_snore": 0.001,
+        "label": "other"
+      },
+      {
+        "start": 22.21,
+        "end": 23.02,
+        "p_snore": 1.0,
+        "label": "snore"
+      },
+      {
+        "start": 24.61,
+        "end": 25.57,
+        "p_snore": 0.999,
+        "label": "snore"
+      }
+    ],
+    "truth": [
+      {
+        "start": 1.83,
+        "end": 2.83,
+        "label": "snore"
+      },
+      {
+        "start": 4.81,
+        "end": 5.81,
+        "label": "other"
+      },
+      {
+        "start": 7.52,
+        "end": 8.52,
+        "label": "snore"
+      },
+      {
+        "start": 10.62,
+        "end": 11.62,
+        "label": "snore"
+      },
+      {
+        "start": 13.63,
+        "end": 14.63,
+        "label": "other"
+      },
+      {
+        "start": 15.88,
+        "end": 16.88,
+        "label": "snore"
+      },
+      {
+        "start": 18.79,
+        "end": 19.79,
+        "label": "other"
+      },
+      {
+        "start": 21.98,
+        "end": 22.98,
+        "label": "snore"
+      },
+      {
+        "start": 24.61,
+        "end": 25.61,
+        "label": "snore"
+      }
+    ]
+  },
+  "motion_demo": {
+    "episodes": [
+      [
+        5.2,
+        6.8
+      ],
+      [
+        13.2,
+        14.2
+      ]
+    ],
+    "moving_fraction": 0.131
+  }
+}
